@@ -1,0 +1,48 @@
+# Default values for tpu-keep-warm.
+# This is a YAML-formatted file.
+
+# Number of TPU chips per node to reserve.
+# For ct5p-hightpu-4t (TPU v5p), this should be 4.
+# For other TPU models, set this to the number of chips per node (e.g., 4, 8, etc.)
+tpuCount: 4
+
+priorityClass:
+  # Name of the priority class. Must be lowercase RFC 1123.
+  name: tpu-keep-warm-priority
+  # Negative value ensures it has lower priority than any default pod (priority 0)
+  value: -1000
+  description: "Low priority class for TPU keep-warm pause pods, allowing preemption by training workloads."
+
+image:
+  repository: registry.k8s.io/pause
+  tag: "3.9"
+  pullPolicy: IfNotPresent
+
+# Resource requests and limits for CPU and Memory of the pause container.
+# These should be minimal to avoid wasting node capacity, but present.
+resources:
+  requests:
+    cpu: "100m"
+    memory: "100Mi"
+  limits:
+    cpu: "100m"
+    memory: "100Mi"
+
+# Node Selector to specify which TPU nodes this DaemonSet should be deployed on.
+nodeSelector:
+  # GKE TPU accelerator type (e.g., tpu-v5p-slice, tpu-v5-lite-podslice)
+  cloud.google.com/gke-tpu-accelerator: tpu-v5p-slice
+  # Manual release label. Set 'tpu-keep-warm=true' on TPU nodes to keep them warm.
+  # To manually release a node, run: kubectl label node <node-name> tpu-keep-warm=false --overwrite
+  tpu-keep-warm: "true"
+
+# Tolerations to allow scheduling on TPU nodes which are tainted.
+tolerations:
+  - key: "google.com/tpu"
+    operator: "Exists"
+    effect: "NoSchedule"
+
+# Additional annotations for the DaemonSet pod template.
+podAnnotations:
+  # CRITICAL: Instruct GKE Cluster Autoscaler NEVER to evict this pod, blocking scale-down.
+  cluster-autoscaler.kubernetes.io/safe-to-evict: "false"

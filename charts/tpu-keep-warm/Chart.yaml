@@ -1,0 +1,6 @@
+apiVersion: v2
+name: tpu-keep-warm
+description: A Helm chart to keep GKE TPU v5p nodes active (warm) and prevent scale-down under DWS Flex-start, while supporting instant preemption by training workloads.
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

@@ -1,0 +1,19 @@
+Thank you for installing {{ .Chart.Name }}.
+
+Your TPU keep-warm system has been successfully deployed!
+
+DaemonSet: {{ include "tpu-keep-warm.fullname" . }}
+PriorityClass: {{ .Values.priorityClass.name }} (Value: {{ .Values.priorityClass.value }})
+
+📖 HOW IT WORKS:
+1. When GKE provisions new TPU nodes, this DaemonSet automatically deploys a keep-warm "pause" pod on each node.
+2. The pause pod requests {{ .Values.tpuCount }} TPUs but runs with a very low priority ({{ .Values.priorityClass.value }}).
+3. When a real training job is submitted (with default priority >= 0), the Kubernetes scheduler immediately preempts (evicts) the pause pod to schedule the training workload.
+4. When the training job finishes and its pods terminate, the scheduler immediately schedules the pause pod back onto the node.
+5. The GKE Cluster Autoscaler cannot scale down the node because the pause pod has the 'safe-to-evict="false"' annotation.
+
+📌 HOW TO MANUALLY RELEASE A NODE:
+To manually release a node and allow GKE to scale it down, simply remove or set the 'tpu-keep-warm' label to false on that node:
+  kubectl label node <node-name> tpu-keep-warm=false --overwrite
+
+This will delete the keep-warm pod on that node and let GKE Cluster Autoscaler reclaim it within ~10 minutes.

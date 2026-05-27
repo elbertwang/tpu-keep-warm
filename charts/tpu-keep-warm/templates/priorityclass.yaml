@@ -1,0 +1,12 @@
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: {{ .Values.priorityClass.name }}
+  labels:
+    app.kubernetes.io/name: {{ include "tpu-keep-warm.name" . }}
+    helm.sh/chart: {{ include "tpu-keep-warm.chart" . }}
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+value: {{ .Values.priorityClass.value }}
+globalDefault: false
+description: {{ .Values.priorityClass.description | quote }}
